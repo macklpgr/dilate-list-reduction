@@ -1,0 +1,4 @@
+Signed integer lifts checked: 4485
+Nonzero collision vectors checked: 2550
+Entropy comparisons checked: 7533
+Occupied residues for steps 1 through 6: [6, 7, 7, 9, 8, 8]

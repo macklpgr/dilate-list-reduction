@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=27mm,bottom=26mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,fancyhdr,xcolor}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{coal}{HTML}{242424}\definecolor{slate}{HTML}{494949}
+\hypersetup{pdftitle={From many coefficient lists to all sums of dilates},pdfauthor={Mack Grenfell},pdfsubject={Coefficient sets and small doubling},linkcolor=coal,citecolor=coal,urlcolor=coal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{slate}\small\itshape From many coefficient lists to all sums of dilates}
+\fancyhead[R]{\color{slate}\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\newtheoremstyle{article}{8pt}{8pt}{\itshape}{}{\color{coal}\bfseries}{.}{.5em}{}
+\theoremstyle{article}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\setlength{\parindent}{1.25em}\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000\clubpenalty=10000\raggedbottom
+\linespread{1.045}
+\begin{document}\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{23}{27}\selectfont\bfseries From many coefficient lists\\to all sums of dilates\par}
+\vspace{9pt}
+{\color{slate}Mack Grenfell\hfill 29 December 2026\par}
+\vspace{13pt}
+\small\textbf{Abstract.}
+For a finite set of integers of doubling $K$, suppose that at least $2^{ck^2}$ of the $2^{k^2}$ ordered lists of $k$ unsigned $k$-bit coefficients give a sum of dilates of size at most $K^{Ck}|A|$ after adding $A$. For fixed $c>0$ this implies the linear bound in Bukh's Question~14 for every signed list. We also give a sufficient count for arbitrary abelian groups. We do not prove that either count always holds.\par
+\endgroup
+
+\section{How many lists suffice?}
+Let $A$ be a finite nonempty subset of an abelian group, $K=|A+A|/|A|$,
+$k\ge1$ an integer and $L=2^k$. Write $[M]=\{0,\ldots,M-1\}$ and
+\[
+ S(v)=\sum_{i=1}^k v_i\cdot A,\qquad b\cdot A=\{ba:a\in A\}.
+\]
+Each summand uses a separate choice in $A$. Call $v\in[L]^k$ good if
+$|A+S(v)|\le |A|K^{Ck}$, where $C\ge0$. Let $G$ count good lists.
+\begin{theorem}\label{main}
+For every integer list $|\lambda_i|\le L$ the following implications hold.
+\begin{enumerate}
+\item In a torsion-free group, for $0<c\le1$,
+\[
+ G\ge 2^{ck^2}\quad\Longrightarrow\quad |S(\lambda)|\le |A|K^{O_c((1+C)k)} .
+\]
+\item In any abelian group, for $0<\eta\le1$,
+\[
+ G\ge 2^{k^2-k^{2-\eta}}\quad\Longrightarrow\quad
+ |S(\lambda)|\le |A|K^{O((1+C+1/\eta)k)} .
+\]
+\end{enumerate}
+\end{theorem}
+Bukh asks for $|S(\lambda)|\le |A|K^{O(k)}$ without a counting hypothesis
+\cite[Question 14]{Bukh}. In either class, a uniform lower bound as above for any fixed allowed parameters would suffice. Conversely the desired bound at length $k+1$, with an extra coefficient $1$, makes every list good for a suitable absolute $C$. Thus if the normalized exponent tends to infinity along integer examples with $k\to\infty$, then for every fixed $C$ only $2^{o(k^2)}$ lists are good. The zero list always qualifies.
+
+\newpage
+\section{Extracting a set of coefficients}
+We use Shannon entropy $h$ in nats and natural logarithms. Put $H=\log |A|$, $d=\log K$, and let $X,X',X_i$ be independent uniform samples from $A$. For independent noise $N$ put
+\[
+ F_N(a)=h(N+aX)-hN=I(X;N+aX).
+\]
+All variables have finite support. Adding independent noise decreases this mutual information by data processing. In particular we may bound the cost of several independent summands by adding their separate costs against the same background. Also
+\begin{equation}\label{sub}
+ F_N(a-b)\le d+F_N(a)+F_N(b).
+\end{equation}
+Indeed the pair $(N+aX+bX',X+X')$ determines $N+(a-b)X$ and has entropy $H$ given $N,X$. Use subadditivity and $h(X+X')\le H+d$.
+
+Choose a good list uniformly and an independent uniform position $i$. At the realized prefix let $p$ be the conditional law of the next entry and set $N=X_0+\sum_{j<i}v_jX_j$. All entropies of sums are taken at fixed coefficients. By the chain rule and telescoping the entropy increments on each good list,
+\[
+ \E h(p)=k^{-1}\log G,\qquad
+ \E\sum_a p(a)F_N(a)\le Cd,\qquad H\le hN\le H+Ckd.
+\]
+For $B=\{a\in[L]: F_N(a)\le T d\}$ we have
+\begin{equation}\label{split}
+ h(p)\le\log 2+p(B)\log|B|+(1-p(B))\log L
+\end{equation}
+by first recording membership in $B$.
+
+\topic{First hypothesis}
+With probability at least $c/2$ we have $h(p)\ge(c/2)\log L$, since $h(p)\le\log L$. Choose such a prefix with mean cost at most $2Cd/c$. With $T=8C/c^2$ we have $p(B)\ge1-c/4$, hence $|B|\ge L^{c/8}$ by \eqref{split} if $k\ge8/c$.
+
+\topic{Second hypothesis}
+The expected deficit $\log L-h(p)$ is at most $k^{1-\eta}\log2$. By Markov's inequality choose a prefix with deficit at most three times this and mean cost at most $3Cd$. Taking $T=6C$ gives $p(B)\ge1/2$, so
+\[
+ \log(L/|B|)\le 2(1+3k^{1-\eta})\log 2.
+\]
+All zero-mean cases follow directly by nonnegativity.
+
+\topic{Returning to sets}
+Fix one representing tuple for each $s\in S(\lambda)$. For uniform $s$ independent of the $X_i$, adding $X_i$ to each representative coordinate and recording $\sum_i\lambda_iX_i$ recovers $s$ and all $X_i$. Subadditivity gives
+\begin{equation}\label{rep}
+ \log|S(\lambda)|\le kd+h(\textstyle\sum_i\lambda_i X_i).
+\end{equation}
+
+\newpage
+\section{An integer progression lemma}
+The next step uses only the coefficient set. We normalize inside a progression to control the common divisors of random differences.
+\begin{lemma}\label{int}
+Suppose $B\subset[L]$, $|B|\ge L^{2\alpha}$, $0<\alpha\le1/2$. There are integers $a,D,M$ with $1\le D<L$ and $2\le M\le L$ such that for
+$E=\{e\in[M]:a+De\in B\}$ and $r=\lceil4/\alpha\rceil$ some $m_1,\ldots,m_r\in[L]$ satisfy
+\[
+ \left|\sum_{i=1}^r m_i\cdot E\right|\gg_\alpha LM .
+\]
+\end{lemma}
+\begin{proof}
+Maximize $|B\cap(a+D\cdot[M])|/M^\alpha$ over progressions with $D\ge1$ and $1\le M\le L$. The maximum is at least $L^\alpha>1$ by testing $[L]$. Trimming unused endpoints gives $D<L$ and $M\ge2$. Thus $|E|\ge(LM)^\alpha$. For every progression $P$ of length $u\le M$, testing its image under $e\mapsto a+De$ gives
+\[
+ |E\cap P|/|E|\le(u/M)^\alpha.
+\]
+Take $r$ independent pairs of independent uniform elements $e_i,e_i'$ of $E$. Put $v_i=e_i-e_i'$, $R=\max_i|v_i|$, and $g=\gcd_i|v_i|$ when $R>0$. Then
+\[
+ \Prob(R=0)=|E|^{-r}\le(LM)^{-1},\qquad
+ \E[ g/R\,;\ R>0]\ll_\alpha M^{-1}.
+\]
+For the latter estimate take $u$ a power of two and restrict to $u\le R<2u$, $g=j<2u$. Given the $e_i'$, each $e_i$ must lie in a progression in $[M]$ of step $j$ and length at most $1+4u/j\le6u/j$. Thus the expectation is bounded by
+\[
+ 6^{\alpha r}M^{-\alpha r}
+ \sum_{\substack{u\le M\\u\text{ dyadic}}}u^{\alpha r-1}
+ \sum_{j\ge1}j^{1-\alpha r}\ll_\alpha M^{-1}.
+\]
+Now take independent uniform $m_i\in[L]$. For nonzero $v$ divide by $g$ and set aside a coordinate of magnitude $q=R/g$. Modulo $q$ the other entries generate the full group by primitivity. The dot product with these entries therefore vanishes on exactly $q^{r-2}$ residue tuples. Each residue of a multiplier has probability at most $2/q$ since $q\le L$. After this congruence at most one value of the remaining multiplier solves the integer equation. This includes $q=1$. Thus
+\[
+ \Prob_m(\textstyle\sum_i m_iv_i=0)\le 2^{r-1}g/(LR).
+\]
+Averaging gives collision probability $O_\alpha(1/(LM))$. Fix multipliers with at most that probability. Cauchy--Schwarz gives the asserted support size.
+\end{proof}
+
+\newpage
+\section{Combining rows of coefficients}
+We record two estimates used in the proof. Bukh's two-dilate bound \cite[Theorem 3]{Bukh} gives $F_{X_0}(z)\ll kd$ for $|z|\le L^2$, by bounding entropy by log support size. In particular \eqref{rep} and independent addition of $X_0$ give $\log|S(\lambda)|\le H+O(k^2d)$, enough for part 1 when $k<8/c$.
+
+Let $U,V_1,\ldots,V_s$ be functions of the same inputs $X_1,\ldots,X_k$. Choose fresh independent copies $Y_j$ of $X$, independent also of the background $N$, which is independent of the inputs. For any integers $z_j$,
+\begin{align}
+ h(N+U+\textstyle\sum_j z_jV_j)
+ &\le h(N+U-\textstyle\sum_j z_jY_j)
+       +\sum_j \big(h(V_j+Y_j)-H\big). \label{rows}
+\end{align}
+Indeed the observations on the right determine the target and retain entropy $sH$ conditional on $N$ and the inputs. This proves \eqref{rows} by subadditivity. The $V_j$ need not be independent. The point is that each large multiplier costs only once for a whole row of coefficients.
+
+\topic{Proof of part 1}
+Apply Lemma~\ref{int} to the first coefficient set with $\alpha=c/16$. Write $S=\sum_j m_j\cdot E$. Choose a maximal disjoint family of translates of $S$ with centres in $[-L,L]\cap\mathbb Z$, and denote the set of centres by $W$. The translates lie in $[-L,rLM+L]$, so $|W|\ll_c1$. By maximality each target coefficient has a representation
+\[
+ \lambda_i=w_i+\sum_{j=1}^r m_j(e_{ij}-e'_{ij}),
+ \qquad w_i\in W,\quad e_{ij},e'_{ij}\in E .
+\]
+Multiplying by $D$ turns each difference into a difference of two elements of $B$. We obtain $D\lambda_i=\sum_{j=1}^s z_j b_{ij}$ with $s\ll_c1$, $|z_j|\le L^2$ and $b_{ij}\in(B-B)\cup\{0,1\}$. For the centres use one multiplier $Dw$ for each $w\in W$, with coefficients $\mathbf1_{\{w_i=w\}}$.
+
+Put $V_j=\sum_i b_{ij}X_i$. For the selected prefix noise $N$ we have $F_N(1)\le d$ since $N$ contains a fresh uniform summand. By \eqref{sub} and diminishing increments,
+\[
+ h(V_j+Y_j)\le h(V_j+N)\le H+Ckd+k(1+2T)d .
+\]
+Use \eqref{rows} with background $X_0$ and $U=0$. The first term on the right is at most $H+O_c(kd)$ by the two-dilate estimate. Removing $X_0$ can only lower entropy. Multiplication by $D$ is injective, so
+\[
+ h(\textstyle\sum_i\lambda_i X_i)=h(\textstyle\sum_iD\lambda_i X_i)
+ \le H+O_c((1+C)kd).
+\]
+Now apply \eqref{rep}. This single use of injectivity also permits groups without nonzero elements of order less than $L$.\hfill$\square$
+
+\newpage
+\section{Avoiding division in the group}
+\topic{Proof of part 2}
+Use the second coefficient set $B$. Choose a prime $L<p<2L$ by Bertrand's postulate and set $R=\lceil4p/|B|\rceil$. There is a residue $m$ such that
+\[
+ |B+m\cdot[R]|>p/2\quad\text{in }\mathbb Z/p\mathbb Z.
+\]
+If $R\ge p$, take $m=1$. Otherwise, for independent uniform residues $u,m$, the tests $u-jm\in B$ for $j\in[R]$ are pairwise independent. Two distinct indices give an invertible linear map. The number of successes has mean at least four and variance at most its mean, so the probability of no success is at most $1/4$. Average over $m$ to obtain the claim.
+
+The difference set of a strict majority is the full group. Using the representative $m\in[p]$ we obtain integer equalities
+\[
+ \lambda_i=b_i-c_i+mx_i+py_i,\quad
+ b_i,c_i\in B,\quad |x_i|<R,\quad |y_i|\le R+2.
+\]
+The last bound follows by dividing the residual by $p$ in the integers. Put
+$U=\sum_i(b_i-c_i)X_i$, $V_1=\sum_i x_iX_i$, $V_2=\sum_i y_iX_i$. Use \eqref{rows} with the selected prefix noise and multipliers $m,p$. By \eqref{sub}, the two-dilate estimate and diminishing increments, its first cost is at most
+$H+Ckd+k(1+2T)d+O(kd)$.
+
+For each remaining term, the list including the extra coefficient $1$ has length $k+1$ and strict bit bound $r=\lceil\log_2(R+3)\rceil\ll k^{1-\eta}$ by the bound on $\log(L/|B|)$. Apply \cite[Theorem 3]{Sharp} to its support with $j=\lceil\log_2(k+1)\rceil$ and $x=\tfrac12\eta\log(2k)$. This gives
+\[
+ h(V_i+Y_i)-H\le
+ \left(41(k+1)+\frac{3(k+1)j}{x}+(6j+42r)e^x\right)d
+ \ll (1+\eta^{-1})kd,
+\]
+since $j\ll\sqrt k$ and $0<\eta\le1$. Dropping the independent background and applying \eqref{rep} finishes the proof.\hfill$\square$
+
+\topic{Context and disclosure}
+Bush and Zhao \cite{BZ} group binary digits to bound arbitrary lists. Here a family of good lists supplies a common set of coefficients. The earlier bound in \cite{Sharp} handles the two shorter rows. The linear range $\log K\le k^B$ for fixed $B$ is in \cite{Cover}. Neither counting hypothesis is established in general.
+
+OpenAI Codex, directed by Mack Grenfell, developed the argument, wrote this note and ran finite checks. Other Codex agents reviewed the underlying proofs. No person has verified the proofs. This preprint has not been peer reviewed.
+
+\begin{thebibliography}{4}
+\bibitem{Bukh} B. Bukh, \emph{Sums of dilates}, Combin. Probab. Comput. \textbf{17} (2008), 627--639. \href{https://arxiv.org/abs/0711.1610}{arXiv:0711.1610}.
+\bibitem{BZ} A. Bush and Y. Zhao, \emph{New upper bound for sums of dilates}, Electron. J. Combin. \textbf{24} (2017), Paper 3.37. \href{https://arxiv.org/abs/1607.04888}{arXiv:1607.04888}.
+\bibitem{Sharp} M. Grenfell, \emph{Sharp leading exponents for sums of dilates}, \href{https://hexagonmath.org/2612.10376}{Hexagon 2612.10376} (2026).
+\bibitem{Cover} M. Grenfell, \emph{Sums of dilates and the cost of convex covers}, \href{https://hexagonmath.org/2612.10513}{Hexagon 2612.10513} (2026).
+\end{thebibliography}
+\end{document}
