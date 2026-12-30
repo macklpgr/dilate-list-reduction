@@ -1,0 +1,15 @@
+name = "dilate-list-reduction"
+version = "1.1.0"
+defaultTargets = ["Reduction", "CheckReduction"]
+
+[[require]]
+name = "sums-of-dilates"
+git = "https://github.com/macklpgr/sums-of-dilates.git"
+rev = "7a94481005e86644f5a9431b2d10b407f552f1c7"
+subDir = "lean"
+
+[[lean_lib]]
+name = "Reduction"
+
+[[lean_lib]]
+name = "CheckReduction"

@@ -1,4 +1,6 @@
 Signed integer lifts checked: 4485
 Nonzero collision vectors checked: 2550
 Entropy comparisons checked: 7533
+Good ordered pairs for A = {0, 1, 2}, k = 2, C = 1: 6 of 16
+K = 1: all unsigned and signed lists passed for k = 1, 2, 3
 Occupied residues for steps 1 through 6: [6, 7, 7, 9, 8, 8]

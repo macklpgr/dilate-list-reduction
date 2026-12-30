@@ -1,0 +1,82 @@
+def Reduction.doubling : {G : Type} → [AddCommGroup G] → Finset G → ℝ :=
+fun {G} [AddCommGroup G] A => ↑(Projections.Dilate.dilates 1 1 A A).card / ↑A.card
+def Reduction.unsigned : ℕ → Finset (List ℤ) :=
+fun k => Finset.image List.ofFn (Fintype.piFinset fun x => Finset.Ico 0 (2 ^ k))
+def Reduction.goodLists : {G : Type} → [AddCommGroup G] → Finset G → ℕ → ℝ → Finset (List ℤ) :=
+fun {G} [AddCommGroup G] A k C =>
+  {w ∈ Reduction.unsigned k |
+    ↑(Projections.Dilate.Many.sumset (1 :: w) A).card ≤ ↑A.card * Reduction.doubling A ^ (C * ↑k)}
+def Projections.Dilate.Many.sumset : {G : Type} → [AddCommGroup G] → List ℤ → Finset G → Finset G :=
+fun {G} [AddCommGroup G] w A => Finset.image (Projections.Dilate.Gibbs.lin w.get) (Fintype.piFinset fun x => A)
+def Reduction.rateFactor : ℝ → ℝ :=
+fun c => 1 + 8000 / c + ↑(Reduction.rowCount ⌈16 / c⌉₊) * (1002 + 8 / c)
+def Reduction.rowCount : ℕ → ℕ :=
+fun n => n + (n + 3) * (325 * 3 ^ n)
+Reduction.card_unsigned (k : ℕ) : (Reduction.unsigned k).card = 2 ^ k ^ 2
+Reduction.mem_goodLists {G : Type} [AddCommGroup G] {A : Finset G} {k : ℕ} {C : ℝ} {w : List ℤ} :
+  w ∈ Reduction.goodLists A k C ↔
+    w.length = k ∧
+      (∀ a ∈ w, 0 ≤ a ∧ a < 2 ^ k) ∧
+        ↑(Projections.Dilate.Many.sumset (1 :: w) A).card ≤ ↑A.card * Reduction.doubling A ^ (C * ↑k)
+Reduction.sumset_one {G : Type} [AddCommGroup G] (w : List ℤ) (A : Finset G) :
+  Projections.Dilate.Many.sumset (1 :: w) A = A + Projections.Dilate.Many.sumset w A
+Reduction.dilates_one {G : Type} [AddCommGroup G] (A : Finset G) : Projections.Dilate.dilates 1 1 A A = A + A
+Reduction.zero_good {G : Type} [AddCommGroup G] {A : Finset G} (hA : A.Nonempty) (k : ℕ) {C : ℝ} (hC : 0 ≤ C) :
+  List.replicate k 0 ∈ Reduction.goodLists A k C
+Reduction.all_good {G : Type} [AddCommGroup G] {A : Finset G} (hA : A.Nonempty) {k : ℕ} (hk : 0 < k) {C : ℝ}
+  (hC : 0 ≤ C)
+  (hall :
+    ∀ (v : List ℤ),
+      v.length = k + 1 →
+        (∀ a ∈ v, |a| ≤ 2 ^ (k + 1)) →
+          ↑(Projections.Dilate.Many.sumset v A).card ≤ ↑A.card * Reduction.doubling A ^ (C * (↑k + 1))) :
+  Reduction.goodLists A k (2 * C) = Reduction.unsigned k
+Reduction.integer {k : ℕ} {C c : ℝ} {A : Finset ℤ} (hA : A.Nonempty) (hk : 0 < k) (hC : 0 ≤ C) (hc : 0 < c)
+  (hc1 : c ≤ 1) (hcount : 2 ^ (c * ↑k ^ 2) ≤ ↑(Reduction.goodLists A k C).card) (w : List ℤ) (hw : w.length = k)
+  (ha : ∀ a ∈ w, |a| ≤ 2 ^ k) :
+  ↑(Projections.Dilate.Many.sumset w A).card ≤ ↑A.card * Reduction.doubling A ^ (Reduction.rateFactor c * (1 + C) * ↑k)
+Reduction.torsion_free {G : Type} [AddCommGroup G] {A : Finset G} {k : ℕ} {C c : ℝ} [IsAddTorsionFree G]
+  (hA : A.Nonempty) (hk : 0 < k) (hC : 0 ≤ C) (hc : 0 < c) (hc1 : c ≤ 1)
+  (hcount : 2 ^ (c * ↑k ^ 2) ≤ ↑(Reduction.goodLists A k C).card) (w : List ℤ) (hw : w.length = k)
+  (ha : ∀ a ∈ w, |a| ≤ 2 ^ k) :
+  ↑(Projections.Dilate.Many.sumset w A).card ≤ ↑A.card * Reduction.doubling A ^ (Reduction.rateFactor c * (1 + C) * ↑k)
+Reduction.positive_rate {G : Type} [AddCommGroup G] {A : Finset G} {k : ℕ} {C c : ℝ} (hA : A.Nonempty) (hk : 0 < k)
+  (hinj : ∀ (D : ℕ), 0 < D → D < 2 ^ k → Function.Injective fun x => ↑D • x) (hC : 0 ≤ C) (hc : 0 < c) (hc1 : c ≤ 1)
+  (hcount : 2 ^ (c * ↑k ^ 2) ≤ ↑(Reduction.goodLists A k C).card) (w : List ℤ) (hw : w.length = k)
+  (ha : ∀ a ∈ w, |a| ≤ 2 ^ k) :
+  ↑(Projections.Dilate.Many.sumset w A).card ≤ ↑A.card * Reduction.doubling A ^ (Reduction.rateFactor c * (1 + C) * ↑k)
+Reduction.abelian {G : Type} [AddCommGroup G] {A : Finset G} {k : ℕ} {C η : ℝ} (hA : A.Nonempty) (hk : 0 < k)
+  (hC : 0 ≤ C) (he : 0 < η) (he1 : η ≤ 1) (hcount : 2 ^ (↑k ^ 2 - ↑k ^ (2 - η)) ≤ ↑(Reduction.goodLists A k C).card)
+  (w : List ℤ) (hw : w.length = k) (ha : ∀ a ∈ w, |a| ≤ 2 ^ k) :
+  ↑(Projections.Dilate.Many.sumset w A).card ≤ ↑A.card * Reduction.doubling A ^ (22000 * (1 + C + 1 / η) * ↑k)
+Projections.Dilate.Many.entropy {G : Type} [AddCommGroup G] (P : Projections.Dilate.Dist G) (w : List ℤ) {r j : ℕ}
+  {x : ℝ} (hr : Projections.Dilate.Many.fits r w) (hj : w.length ≤ 2 ^ j) (hx : 0 < x) :
+  (Projections.Dilate.Many.roll P P w).H ≤
+    P.H + Projections.Dilate.Many.budget w.length r j x * Projections.Dilate.d P P
+Projections.Dilate.Many.log_size {G : Type} [AddCommGroup G] (w : List ℤ) {A : Finset G} (hA : A.Nonempty) :
+  Real.log ↑(Projections.Dilate.Many.sumset w A).card ≤
+    (Projections.Dilate.Many.roll (Projections.Dilate.Dist.uniform A hA) (Projections.Dilate.Dist.point 0) w).H +
+      ↑w.length * Projections.Dilate.Gibbs.spread A
+'Reduction.integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.torsion_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.positive_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.abelian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.all_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.zero_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.card_unsigned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.mem_goodLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.sumset_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.dilates_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.select_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.select_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.hyperplane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.many_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.prime_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reduction.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projections.Dilate.Many.entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projections.Dilate.Many.log_size' depends on axioms: [propext, Classical.choice, Quot.sound]

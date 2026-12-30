@@ -1,27 +1,59 @@
 # From many coefficient lists to all sums of dilates
 
-Mack Grenfell · 29 December 2026
+Mack Grenfell · 29 December 2026 · [Revised paper](paper/main.pdf) · [TeX](paper/main.tex) · [Original edition](https://hexagonmath.org/2612.11462v1) · [Interactive example](https://onlytheorems.com/paper/dilate-list-reduction)
 
-[Five-page paper](paper/main.pdf) · [TeX source](paper/main.tex)
+Let A be a nonempty finite set in an abelian group, with K = |A + A| / |A|. A list v of k integers gives a sumset S(v) by choosing a separate element of A at each position, multiplying it by the corresponding coefficient, and adding the results.
 
-Fix a nonempty finite set of integers A with doubling K. There are 2^(k²) ordered lists of k coefficients from 0 through 2^k − 1. Call a list good if adding A to its sum of dilates gives at most |A| K^(Ck) values. Each term uses a separate choice from A.
+For k ≥ 1 and C ≥ 0, call v **good** if its entries are in [0, 2ᵏ) and |A + S(v)| ≤ |A| K^(Ck). There are 2^(k²) ordered lists to test. Write G for the number that pass.
 
-If at least 2^(ck²) lists are good for any fixed c > 0, then every signed list with magnitudes at most 2^k satisfies a linear exponent bound, with a constant depending only on c and C. This includes both endpoints. The paper gives a second threshold valid in arbitrary abelian groups.
+Both parts of Theorem 1 now have end-to-end proofs in Lean. They apply to every signed list λ of length k with |λᵢ| ≤ 2ᵏ, including zero, repetitions and both endpoints.
 
-The existence of enough good lists remains open. The result is a reduction of [Bukh’s Question 14](https://arxiv.org/abs/0711.1610). It uses the [earlier bound for shorter coefficients](https://hexagonmath.org/2612.10376) in the arbitrary-group case. The [convex covering paper](https://hexagonmath.org/2612.10513) treats a separate range of doubling constants.
+| Setting | Sufficient count | Upper bound for \|S(λ)\| |
+| --- | --- | --- |
+| Integers or any torsion-free abelian group, 0 < c ≤ 1 | G ≥ 2^(ck²) | \|A\| K^(F(c)(1+C)k) |
+| Any abelian group, 0 < η ≤ 1 | G ≥ 2^(k² − k^(2−η)) | \|A\| K^(22000(1+C+1/η)k) |
 
-## Reproduce the checks
+Here n = ⌈16/c⌉, s = n + (n+3)325·3ⁿ and F(c) = 1 + 8000/c + s(1002 + 8/c). These constants are uniform in k and K, including K = 1. At a fixed length the first implication only needs injectivity of multiplication by the positive integers below 2ᵏ.
 
-Run from the repository root using Python 3.10 or later and the standard library.
+**Whether enough good lists always exist remains open.** This is a reduction of [Bukh’s Question 14](https://arxiv.org/pdf/0711.1610#page=13). A uniform bound at length k+1 would make every list good after doubling the exponent constant, by putting 1 before the list. The remark about divergent sequences on page 1 is a prose consequence.
 
-    python3 -B check/checks.py
+## An example
 
-Compare with [the recorded output](check/output.txt). The script checks signed integer lifts, collision counts, the entropy subtraction inequality and a thirteen-residue example. The entropy calculations use floating point with a tolerance of 1e-11. These finite checks cannot establish the general theorem.
+Take A = {0, 1, 2}, k = 2 and C = 1. Then K = 5/3 and the upper limit for |A + S(v)| is 25/3. Exactly six pairs qualify, namely (0,0), (0,1), (1,0), (0,2), (2,0) and (1,1). The two orders count separately. For (1,1), independent choices give five sums before the extra copy of A and seven after it.
 
-The release source archive contains a single main.tex file. Run pdfLaTeX twice to resolve references. The included PDF was built with Tectonic.
+## Lean proof
+
+The declarations below are in the namespace `Reduction`. [CheckReduction.lean](lean/CheckReduction.lean) prints the definitions, statements and axiom reports.
+
+- [Good](lean/Reduction/Good.lean) defines `goodLists` and proves `card_unsigned`, `sumset_one`, `zero_good` and `all_good`.
+- [Extract](lean/Reduction/Extract.lean) counts paths in a tree of suffixes. [Selection](lean/Reduction/Selection.lean) gives `select_rate` and `select_dense`.
+- [Normalize](lean/Reduction/Normalize.lean), [Hyperplane](lean/Reduction/Hyperplane.lean), [Collision](lean/Reduction/Collision.lean) and [Centres](lean/Reduction/Centres.lean) construct the common multipliers in [represent](lean/Reduction/Represent.lean).
+- [Noise](lean/Reduction/Noise.lean) and [Rows](lean/Reduction/Rows.lean) bound the cost of combining rows evaluated on the same inputs. [Rate](lean/Reduction/Rate.lean) proves `positive_rate`, `torsion_free` and `integer`.
+- [Prime](lean/Reduction/Prime.lean) constructs integer identities using a prime field. [Short](lean/Reduction/Short.lean) checks the shorter coefficient estimates and their parameter choices. [Dense](lean/Reduction/Dense.lean) proves `abelian`.
+
+The [pinned dependency](https://github.com/macklpgr/sums-of-dilates/tree/7a94481005e86644f5a9431b2d10b407f552f1c7/lean) from [Sharp leading exponents for sums of dilates](https://hexagonmath.org/2612.10376) supplies finite entropy, `Projections.Dilate.Many.entropy` (including an independent background) and `Many.log_size` (the comparison with cardinality). That library includes adaptations from [C3bRecord](https://github.com/Dimweaker/c3b-katz-tao-5435582-2985125) under the MIT licence. Its notices remain in the upstream files. The written proof uses a representative argument for the comparison and cites Bukh for a single multiplier. Lean uses the upstream collision argument and the one-entry entropy bound.
+
+With Lean and Mathlib 4.33.1, from a fresh checkout, run
+
+```sh
+cd lean
+export LEAN_NUM_THREADS=1
+lake exe cache get
+lake build
+lake env lean -DwarningAsError=true CheckReduction.lean
+lake env leanchecker -v Reduction CheckReduction Projections
+```
+
+The [audit](lean/audit-output.txt) reports only `propext`, `Classical.choice` and `Quot.sound`. After the clean build, [kernel replay](lean/replay-output.txt) checked 16 local modules and the 69 imported Projections modules against their imports. The replay order can vary.
+
+## Examples and manuscript
+
+Run `python3 -B check/checks.py` at the repository root and compare with [check/output.txt](check/output.txt). These are finite tests, including the example above, both signed endpoints, the case K = 1, integer lifts and a thirteen-residue example. The entropy comparisons use a tolerance of 1e-11. No Lean proof relies on Python.
+
+The release asset `source.zip` contains `main.tex`. Extract it and run `SOURCE_DATE_EPOCH=1798588800 tectonic main.tex` with Tectonic 0.17.0. The tagged repository contains the full Lean package and tests.
 
 ## Authorship and review
 
-OpenAI Codex, directed by Mack Grenfell, developed the mathematics, wrote the paper and ran the checks. Other Codex agents reviewed the underlying proofs. No person has checked the proofs. This preprint has not been peer reviewed. Please open an issue if you find an error or an earlier result.
+OpenAI Codex, directed by Mack Grenfell, developed the mathematics, wrote the paper and Lean proofs and ran the checks. Other Codex agents reviewed the original argument and the revised proof. No person has checked the proofs. This preprint has not been peer reviewed.
 
-The [code](LICENSE) is available under the MIT licence and the [paper](paper/LICENSE) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The [code](LICENSE) is under the MIT licence and the [paper](paper/LICENSE) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -10,11 +10,11 @@ def nonempty_subsets(n):
 
 
 def modular_cover():
-    """Test existence of a step and every integer lift, including endpoints."""
+    """Test the least integer R with |B| R > 2L, including both endpoints."""
     count = 0
     for L, p in ((2, 3), (4, 7), (8, 13)):
         for B in nonempty_subsets(L):
-            R = (4 * p + len(B) - 1) // len(B)
+            R = (2 * L) // len(B) + 1
             for m in range(p):
                 witnesses = {(b + m * i) % p: (b, i)
                              for i in range(R) for b in B}
@@ -73,6 +73,38 @@ def subtraction():
     print("Entropy comparisons checked:", count)
 
 
+def ordered_lists():
+    """Exact good-list counts. C is integral in these examples."""
+    def size(A, w, mod=0):
+        values = {0}
+        for a in w:
+            values = {s + a*x for s in values for x in A}
+            if mod:
+                values = {s % mod for s in values}
+        return len(values)
+
+    def good(A, k, C, mod=0):
+        double = size(A, (1, 1), mod)
+        return {w for w in product(range(2**k), repeat=k)
+                if size(A, (1, *w), mod) * len(A)**(C*k)
+                <= len(A) * double**(C*k)}
+
+    A = (0, 1, 2)
+    assert good(A, 2, 1) == {(0, 0), (0, 1), (1, 0), (0, 2), (2, 0), (1, 1)}
+    assert good(A, 2, 0) == {(0, 0)}
+    assert size(A, (1, 1)) == 5
+    assert size(A, (0, 0)) == 1 and size(A, (1, 0, 0)) == 3
+    assert size(A, (-4, 4)) == 5
+    assert size(A, (0, -4)) == size(A, (4, 0)) == 3
+    for k in (1, 2, 3):
+        for S, mod in [((7,), 0), ((0, 2, 4), 6)]:
+            assert len(good(S, k, 0, mod)) == 2**(k*k)
+            assert all(size(S, w, mod) <= len(S)
+                       for w in product(range(-2**k, 2**k+1), repeat=k))
+    print("Good ordered pairs for A = {0, 1, 2}, k = 2, C = 1: 6 of 16")
+    print("K = 1: all unsigned and signed lists passed for k = 1, 2, 3")
+
+
 def example():
     counts = [len({(b + j * m) % 13 for b in (0, 1, 3) for j in range(3)})
               for m in range(1, 7)]
@@ -84,4 +116,5 @@ if __name__ == "__main__":
     modular_cover()
     collisions()
     subtraction()
+    ordered_lists()
     example()
