@@ -1,12 +1,24 @@
 # From many coefficient lists to all sums of dilates
 
-Mack Grenfell · 29 December 2026 · [Revised paper](paper/main.pdf) · [TeX](paper/main.tex) · [Original edition](https://hexagonmath.org/2612.11462v1) · [Interactive example](https://onlytheorems.com/paper/dilate-list-reduction)
+Mack Grenfell · 29 December 2026, revised 30 December · [Revised paper](paper/main.pdf) · [TeX](paper/main.tex) · [Previous edition](https://hexagonmath.org/2612.11462v2) · [Interactive example](https://onlytheorems.com/paper/dilate-list-reduction)
 
 Let A be a nonempty finite set in an abelian group, with K = |A + A| / |A|. A list v of k integers gives a sumset S(v) by choosing a separate element of A at each position, multiplying it by the corresponding coefficient, and adding the results.
 
 For k ≥ 1 and C ≥ 0, call v **good** if its entries are in [0, 2ᵏ) and |A + S(v)| ≤ |A| K^(Ck). There are 2^(k²) ordered lists to test. Write G for the number that pass.
 
-Both parts of Theorem 1 now have end-to-end proofs in Lean. They apply to every signed list λ of length k with |λᵢ| ≤ 2ᵏ, including zero, repetitions and both endpoints.
+## What changed in v1.2.0
+
+**One subset works for all the lists.** For k ≥ 2 and log K ≥ k³, Theorem 4 finds a nonempty subset B of A with doubling K_B between K and K raised to an absolute constant. Its size is at most K_B raised to log₂(4k). For each signed list at once, the growth ratios |A + S_A(λ)| / |A| and |B + S_B(λ)| / |B| differ by a factor of at most K^O(k). The subscript indicates which set supplies the independent choices. Theorem 4 applies to integers and torsion-free abelian groups. Theorem 6 proves the same assertion in groups of prime exponent, uniformly in the prime.
+
+Consequently it suffices to establish the corresponding count in the table below on sets satisfying those two size and doubling restrictions. Corollary 5 gives the integer case. In groups of prime exponent use the second count. The proof samples a box in a finite group and controls rank losses of random matrices by estimates for shorter lists.
+
+Theorem 3 improves the torsion-free exponent to O((1+C)k/c) with an absolute constant. Using the previous progression lemma with two short correction rows already gives O(k/c+Ck/c²). Ranking the letters by entropy cost allows the threshold to vary with the number of usable letters.
+
+These additions are written proofs, checked by other Codex agents. Bukh’s unrestricted linear bound remains open.
+
+## Theorem 1 in Lean
+
+Both parts of Theorem 1 have end-to-end proofs in Lean. They apply to every signed list λ of length k with |λᵢ| ≤ 2ᵏ, including zero, repetitions and both endpoints.
 
 | Setting | Sufficient count | Upper bound for \|S(λ)\| |
 | --- | --- | --- |
@@ -49,6 +61,17 @@ The [audit](lean/audit-output.txt) reports only `propext`, `Classical.choice` an
 ## Examples and manuscript
 
 Run `python3 -B check/checks.py` at the repository root and compare with [check/output.txt](check/output.txt). These are finite tests, including the example above, both signed endpoints, the case K = 1, integer lifts and a thirteen-residue example. The entropy comparisons use a tolerance of 1e-11. No Lean proof relies on Python.
+
+To reproduce the additional checks, run the following at the repository root.
+
+```sh
+for test in rates boxes prime thinning
+do
+  python3 -B "check/$test.py"
+done | diff - check/reduction-output.txt
+```
+
+These small examples exercise the weighted paths and correction rows, the conditional collision argument, omitted coordinates in two fields, signed rounding and the energy of a random subset. The rank and energy counts are exact. Numerical entropy and parameter checks supplement the proofs. None verifies an asymptotic claim by itself.
 
 The release asset `source.zip` contains `main.tex`. Extract it and run `SOURCE_DATE_EPOCH=1798588800 tectonic main.tex` with Tectonic 0.17.0. The tagged repository contains the full Lean package and tests.
 

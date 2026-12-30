@@ -1,0 +1,11 @@
+Rank weights: 600 trees and budgets, 397 nontrivial edge bounds
+Two correction rows: L=16, D=2, B=2[8], n=11, all z=13, p=2819, R=73, step=1409, 2075 residues, all 33 targets passed
+p 5 side 2 dimension 2 rows 162 proper boxes with nonconstant error, counting rows 1248
+p 11 side 2 dimension 2 rows 162 proper boxes with nonconstant error, counting rows 12448
+p 13 side 3 dimension 2 rows 162 proper boxes with nonconstant error, counting rows 11232
+p 11 side 2 dimension 3 rows 162 proper boxes with nonconstant error, counting rows 37440
+3 2 3 3 5 matrices 15625 different ranks 1248 more than max loss omitted 0
+2 3 3 2 3 matrices 19683 different ranks 5496 more than max loss omitted 288
+signed checks of mixed-modulus rounding 45117
+Exact sampling and energy checks: 2112
+Lower-bound d=k^3 checks: 9999 lengths. Worst-case energy remainder: 0.08588114

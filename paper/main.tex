@@ -25,10 +25,10 @@
 \begingroup\setlength{\parindent}{0pt}
 {\fontsize{23}{27}\selectfont\bfseries From many coefficient lists\\to all sums of dilates\par}
 \vspace{9pt}
-{\color{slate}Mack Grenfell\hfill 29 December 2026 \enspace $\cdot$ \enspace Revised edition\par}
+{\color{slate}Mack Grenfell\hfill 29 December 2026 \enspace $\cdot$ \enspace Revised 30 December\par}
 \vspace{13pt}
 \small\textbf{Abstract.}
-For a finite set of integers of doubling $K$, suppose that at least $2^{ck^2}$ of the $2^{k^2}$ ordered lists of $k$ unsigned $k$-bit coefficients give a sum of dilates of size at most $K^{Ck}|A|$ after adding $A$. For fixed $c>0$ and $C\ge0$ this implies the linear bound in Bukh's Question~14 for every signed list with $|\lambda_i|\le2^k$. We also give a sufficient count for arbitrary abelian groups. We do not prove that either count always holds.\par
+For an integer set $A$ of doubling $K$ and $0<c\le1$, suppose at least $2^{ck^2}$ ordered lists of $k$ unsigned $k$-bit coefficients give a sum of dilates of size at most $K^{Ck}|A|$ after adding $A$. We obtain exponent $O((1+C)k/c)$ for every signed list with $|\lambda_i|\le2^k$. For $k\ge2$ and $\log K\ge k^3$ one subset of size $K^{O(\log k)}$ preserves all the anchored growth ratios within a factor $K^{O(k)}$. This subset result also holds in groups of prime exponent. The unconditional linear bound remains open.\par
 \endgroup
 
 \section{How many lists suffice?}
@@ -61,7 +61,7 @@ Along integer examples with $K>1$ and $k\to\infty$, suppose
 \]
 Then for every fixed $C\ge0$ only $2^{o(k^2)}$ lists are good. Indeed, for any fixed positive rate, part 1 eventually rules out that rate. The zero list always qualifies.
 
-Lean~4 checks both implications and the padding argument. The proofs give explicit exponents on pages 4 and 5, uniform in $A$, $k$ and $K$.
+Lean~4 checks both implications and the padding argument. The sharper dependence in Theorem~\ref{rate} and the subset reductions in Theorems~\ref{boxes} and~\ref{prime} have written proofs.
 
 \newpage
 \section{Extracting a set of coefficients}
@@ -190,16 +190,231 @@ Let $r,j$ be nonnegative integers with $k\le2^j$. For a row $v$ of length $k$ wi
 \end{equation}
 This is \texttt{Many.entropy} in the Lean source of \cite{Sharp}. The independent $X_0$ is already included. For $x,y$ take $r=\lceil6k^{1-\eta}\rceil+2$, $j=\lceil\log_2(2k)\rceil$ and $u=\tfrac12\eta\log(2k)$. Writing $s=2k$, we have $j\le4\log s\le8\sqrt s$ and $r\le9s^{1-\eta}$. Thus $je^u\le16k$, $re^u\le18k$ and $3kj/u\le24k/\eta$. Each short row costs at most $10000kd/\eta$. Apply \eqref{bracket} to $(b_i-c_i)_i$ and \eqref{rows} twice. With \eqref{rep} this gives exponent $22000(1+C+1/\eta)k$.\hfill$\square$
 
-\topic{Context and verification}
-Bush and Zhao \cite{BZ} group binary digits. Here a set of good lists gives a common alphabet. The range $\log K\le k^\beta$ for fixed $\beta$ is treated in \cite{Cover}. Neither count is proved here.
+\topic{Comparing bounds}
+Bush and Zhao \cite{BZ} group binary digits. Here a set of good lists gives a common alphabet. The sufficient counts are still hypotheses. Without them, for each fixed $\beta>0$, the exponent is $O((1+\beta)k)$ if $\log K\le k^\beta$ by \cite{Cover}. The optimized estimate of \cite{Sharp} gives $(1/\log 2+o(1))k\log k/\log\log k$ uniformly in $K$. We make no improvement to that unconditional exponent.
 
-OpenAI Codex, directed by Mack Grenfell, developed the argument, wrote this note and formalized Theorem~\ref{main} in \href{https://github.com/macklpgr/dilate-list-reduction}{Lean 4}. Other Codex agents checked the reasoning. No person has verified the proofs. This preprint has not been peer reviewed.
+\newpage
+\section{The cost of a small rate}\label{sec:rate}
+
+\begin{theorem}\label{rate}
+In a torsion-free abelian group, if $0<c\le1$ and $G\ge2^{ck^2}$, then for every list with $|\lambda_i|\le L$,
+\[
+ |S(\lambda)|\le |A|K^{O((1+C)k/c)}.
+\]
+The implied constant is absolute.
+\end{theorem}
+
+\begin{proof}
+If $ck<128$, use the single-entry estimate $k$ times, then \eqref{rep}. If $K=1$, use Theorem~\ref{main}. Assume $ck\ge128$ and $d>0$.
+
+\topic{Choosing the threshold}
+At each suffix of a good list rank the $L$ letters by increasing entropy increment, breaking ties arbitrarily. Give the edge of rank $r$ weight $1/(2r^2)$, starting at rank one. The total outgoing weight is at most one. Some good path has product at most $2^{-ck^2}$, so on that path
+\[
+ \sum\log_2 r\ge (ck^2-k)/2\ge ck^2/4.
+\]
+The increments $T$ there satisfy $\sum(1+C+T/d)\le(1+2C)k$.
+Choose an edge with
+\[
+ u:=k^{-1}\log_2 r\ge\frac{c}{8(1+C)}(1+C+T/d).
+\]
+Use its suffix noise and the first $r$ letters as $B$. Thus \eqref{bracket} holds, and $n=\lceil8/u\rceil\le9/u\le k$ satisfies $|B|^n\ge L^8$.
+
+\topic{Repairing two short rows}
+Take $a,D,M,E,m_j$ from Lemma~\ref{int} and put $S=\sum_j m_j\cdot E\subset[0,nLM]$. Choose a prime $2nLM<p<4nLM$ and put $R=\lceil2p/|S|\rceil\ll n3^n$. By the field argument in the proof of part~2 of Theorem~\ref{main}, some $z\in[p]$ makes $S+z\cdot[R]$ cover more than half of the residues modulo $p$. If $R\ge p$ take $z=1$. Taking differences and lifting to the integers gives
+\[
+ D\lambda_i=\sum_j m_jD(e_{ij}-e'_{ij})+Dz x_i+Dp y_i,
+ \qquad e_{ij},e'_{ij}\in E,\quad |x_i|,|y_i|\le R+2.
+\]
+Indeed the residual before multiplication by $D$ has magnitude at most $L+nLM+pR$.
+
+By Bukh's Theorem~3, $F_{X_0}(b)\ll(1+\log(1+|b|))d$. All multipliers have $O(k)$ bits, since $Dp<4nL^3$. The two correction rows have $O(n)$ bits per entry, so $J(x)+J(y)\ll knd$ by Bukh's Theorem~3 and diminishing increments. The other $n$ rows use $B-B$. By \eqref{rows} and \eqref{bracket},
+\[
+ J(D\lambda)\ll nkd(1+C+T/d)\ll (1+C)kd/c.
+\]
+Now use injectivity and \eqref{rep}.
+\end{proof}
+
+With the earlier threshold $T=4Cd/c$ and $n=\lceil16/c\rceil$, the same repair already gives $O(k/c+Ck/c^2)$. Choosing the threshold and the number of rows together saves a factor $1/c$ in the term involving $C$.
+\newpage
+\section{One subset for every list}\label{sec:subset}
+Write $K_E=|E+E|/|E|$ for a finite nonempty set $E$ and put
+\[
+ S_E(a)=\sum_i a_i\cdot E,\qquad Q_E(a)=\frac{|E+S_E(a)|}{|E|}.
+\]
+The extra copy of $E$ makes the quotient one on the zero list. We compare these quotients simultaneously.
+
+\begin{theorem}\label{boxes}
+Let $k\ge2$, $A\subset\mathbb Z$ finite and nonempty, $K=K_A$ and $\log K\ge k^3$. There is a nonempty $B\subset A$ with
+\[
+ K\le K_B\le K^{O(1)},\qquad |B|\le K_B^{\log_2(4k)}
+\]
+such that for every $\lambda\in\mathbb Z^k$ with $|\lambda_i|\le 2^k$,
+\[
+ |\log Q_A(\lambda)-\log Q_B(\lambda)|\ll k\log K .
+\]
+The constants are absolute.
+\end{theorem}
+
+\begin{corollary}\label{test}
+For the integers, Bukh's bound is equivalent to the existence of fixed $0<c\le1$ and $C\ge0$ such that, whenever
+\[
+ k\ge2,\qquad \log K_A\ge k^3,\qquad |A|\le K_A^{\log_2(4k)},
+\]
+at least $2^{ck^2}$ lists $v\in[2^k]^k$ satisfy $Q_A(v)\le K_A^{Ck}$.
+\end{corollary}
+\begin{proof}
+In the forward direction use length $k+1$ as before. For the reverse direction, $k=1$ is immediate and $\log K_A<k^3$ follows from \cite[Corollary 2]{Cover}. Otherwise use the test on $B$ from Theorem~\ref{boxes}. Append a zero to each good list and use Theorem~\ref{main} at length $k+1$ with rate $c/4$, since $ck^2\ge c(k+1)^2/4$. Apply the conclusion to $(\lambda,1)$ to bound $Q_B(\lambda)$, then transfer to $Q_A(\lambda)$.
+\end{proof}
+
+Both statements extend to torsion-free abelian groups. On the finitely generated free abelian group spanned by $A$ take an integer linear form separating the points of $A$, $A+A$ and all the indicated sums, including the anchored sums. Evaluate the coordinate vector against successive powers of a sufficiently large integer. Pull the subset back under this map.
+
+The proof uses a cyclic model in the spirit of Ruzsa's modelling lemma \cite[Theorem 7.7.3]{Zhao}. We need an inverse map defined on the whole cyclic group with few possible errors in addition. A random box in that group detects the growth of every list. When a matrix of differences loses rank we use a shorter coefficient list. This is where the unbalanced estimate in \cite{Sharp} enters.
+
+\newpage
+\subsection{From sums to errors of addition}
+For lists of finite nonempty sets $U_i,V_i$ we use
+\begin{equation}\label{transfer}
+ \left|\sum_i a_i\cdot U_i\right|\le
+ \left|\sum_i a_i\cdot V_i\right|\prod_i\frac{|U_i+V_i|}{|V_i|}.
+\end{equation}
+Choose one representation of each output on the left. Add arbitrary $v_i\in V_i$ to the selected coordinates and record $\sum a_i v_i$ as well. These records recover the output, hence the chosen representation and all $v_i$.
+
+Put $d=\log K$ and $M=K^{64}$. Choose a prime $16K^{12}|A|\le p\le32K^{12}|A|$ by Bertrand's postulate and write $H_0=\mathbb F_p$. There is a map $\pi:\mathbb Z\to H_0$ injective on $3A-3A$ with $\pi(x+y)-\pi(x)-\pi(y)\in\{0,1\}$. Indeed, Pl\"unnecke--Ruzsa gives $|6A-6A|\le K^{12}|A|$, where $jA$ denotes an ordinary repeated sum. For uniform $\theta\in\mathbb R/\mathbb Z$, each nonzero integer $z$ has $\theta z$ uniform. A union bound gives a choice with $\|\theta z\|_{\mathbb R/\mathbb Z}>2/p$ for all nonzero $z\in6A-6A$. Take $\pi(x)=\lfloor p\{\theta x\}\rfloor\bmod p$.
+
+Take a maximal disjoint family $t+\pi(A)$ with $0$ among the centres $T$. Here $|T|\le p/|A|$, since $\pi$ is also injective on $A$. Every $u\in H_0$ is $t+\pi(a)-\pi(b)$ for such a centre and $a,b\in A$. Choose $f(u)=a-b$, taking $f(0)=0$. Thus
+\[
+ u=\pi(f(u))+e_u,\qquad e_u\in T+\{0,1\}.
+\]
+Each fibre has size at most $2|T|$, so $|f(H_0)|\ge|A|/2$. For $c=f(u)+f(v)-f(u+v)$, comparing the two sums under $\pi$ gives $\pi(c)\in T-T-T+\{-3,\ldots,2\}$. By injectivity on $3A-3A$ the defect set $D$ of all such $c$ has size at most $6|T|^3\le M$.
+
+For any row $a$ of length $s$ define
+\[
+ Y_a(x)=\sum_i a_i f(x_i)-f\left(\sum_i a_i x_i\right),\qquad
+ R_a=|Y_a(H_0^s)|.
+\]
+The graph $\Gamma=\{(u,f(u)):u\in H_0\}$ has doubling at most $M$. The set $S_\Gamma(a)-\Gamma$ contains all $(0,Y_a(x))$, so $|S_\Gamma(a)-\Gamma+\Gamma|\ge pR_a$. For $0\le s\le k$ and $|a_i|\le 2^k$, the radix bound of \cite[proof of Theorem 2]{Sharp} gives
+\begin{equation}\label{rad}
+ R_a\le M^{O(k)+3s\lceil\log_2(2k)\rceil}.
+\end{equation}
+Indeed the exponent for $s+2$ coefficients is $k+1+13\sqrt{(s+2)(k+1)}+(76+3\lceil\log_2(s+2)\rceil)(s+2)$. The strict bit height $k+1$ includes both signed endpoints.
+
+\newpage
+\subsection{Comparing the two counts}
+For a full row $\lambda$ we have
+\begin{equation}\label{model}
+ |\log Q_A(\lambda)-\log R_\lambda|\ll kd .
+\end{equation}
+In one direction use \eqref{transfer} with input sets $A$ and comparison sets $f(H_0)$, including the anchor. Each ratio is at most $2K^3$ by $|2A-A|\le K^3|A|$. The anchored sum on $f(H_0)$ lies in $Y_\lambda(H_0^k)+f(H_0)+D$, of size at most $R_\lambda p M$.
+
+Conversely consider $S_\Gamma(\lambda)-\Gamma+\Gamma$. Given the second coordinate $z=\sum a_i f(u_i)$ with $a=(\lambda,-1,1)$, the first coordinate differs from $\pi(z)$ by
+\[
+ \sum_i a_i e_{u_i}+w\pmod p,\qquad |w|\le1+\sum_i|a_i|.
+\]
+This follows by lifting the floors to real numbers before reducing modulo $p$. There are at most $(2|T|)^{k+2}(3+2\sum |a_i|)=K^{O(k)}$ possible differences. In \eqref{transfer} for the second coordinate use comparison sets $A$ for the original entries and $-A,A$ for the last two. All ratios are at most $K^3$. This gives at most $K^{O(k)}|S_A(\lambda)+2A|$ values. By \eqref{transfer}, comparing the input $2A$ with $A$ and each other input with itself, this last sumset has size at most $K^{k+3}|A|Q_A(\lambda)$. Divide by $p$ to get \eqref{model}.
+
+\subsection{A random box}
+Take $N=(2k)^{16}$ and $m=\lceil\log M\rceil$. If $|A|\le N^{2m}$ set $B_0=A$ and go directly to the thinning step below. For now assume $|A|>N^{2m}$, so $p>N$. For $t\in H_0^m$ write $P_t=\{b\cdot t:b\in[N]^m\}$, using a dot product. We will find one $t$ for which
+\begin{equation}\label{box}
+ |P_t|=N^m,\qquad |Y_\lambda(P_t^k)|\ge R_\lambda K^{-O(k)}
+\end{equation}
+for every row under consideration.
+
+Fix a row and abbreviate $Y=Y_\lambda$, $R=R_\lambda$. The defect $Y(x)+Y(y)-Y(x+y)$ belongs to $E=S_D(\lambda)-D$, with $|E|\le M^{k+1}$. For any subspace $V\le H_0^k$ a fibre of $Y$ on $V$ occupies at most the fraction $|E|/|Y(V)|$. Indeed, translate the fibre by one representative in $V$ per output on $V$. Each point lies in at most $|E|$ of these translates by the defect identity.
+
+Let $t$ be uniform and take two independent $k\times m$ matrices $U,U'$ with iid uniform entries in $[N]$, independent of $t$. Given $t$, the outputs $Y(Ut)$ and $Y(U't)$ are independent with the same law. By Cauchy--Schwarz
+\[
+ C_\lambda(t):=\Pr(Y(Ut)=Y(U't)\mid t)\ge 1/|Y(P_t^k)|.
+\]
+
+\newpage
+\subsection{How much can a rank loss cost?}
+Now condition on $U,U'$ instead. A collision forces $Y((U-U')t)\in E$. The vector $(U-U')t$ is uniform on the column space $V$ of $U-U'$. Hence the conditional collision probability is at most $|E|^2/|Y(V)|$.
+
+Write $r=k-\dim V$. Choose $k-r$ coordinates onto which $V$ projects bijectively. The remaining coordinate subspace $W$, supported on a set $J$ of size $r$, satisfies $V+W=H_0^k$. Since $f(0)=0$, the image of $W$ under $Y$ is the image for the shorter list $\lambda_J$. Therefore
+\[
+ R\le |Y(V)| R_{\lambda_J}|E|.
+\]
+By \eqref{rad} the conditional collision probability is at most $M^{O(k)+3r\lceil\log_2(2k)\rceil}/R$.
+
+The probability of this rank loss is at most
+\[
+ \binom kr N^{-r(m-k+r)}.
+\]
+Indeed choose $k-r$ rows spanning the row space and expose them. In their span a vector is determined by at most $k-r$ coordinates. Each remaining row has independent entries with individual atoms at most $1/N$, since $N<p$. After exposing the determining coordinates, at least $m-k+r$ independent entries are prescribed. This works also for rank zero.
+
+We have $m-k\ge(\log M)/2$ and $8\log(2k)\ge3\lceil\log_2(2k)\rceil$ for $k\ge2$. Thus $N^{m-k}\ge M^{3\lceil\log_2(2k)\rceil}$. Summing over ranks gives
+\[
+ \mathbb E_t C_\lambda(t)\le 2^k M^{O(k)}/R_\lambda .
+\]
+There are $(2^{k+1}+1)^k=K^{O(k)}$ rows since $d\ge k^3$. By Markov's inequality applied to $\sum_\lambda R_\lambda C_\lambda(t)$, with probability at least $3/4$ all rows satisfy $C_\lambda(t)\le K^{O(k)}/R_\lambda$. The chance of any collision in the box map is at most $N^{2m}/p<1/4$. This proves \eqref{box}.
+
+\subsection{Returning to a subset}
+Take $F=f(P_t)$ with \eqref{box}. We have
+\[
+ N^m/(2|T|)\le |F|\le N^m,\qquad |F+F|\le 2^m MN^m.
+\]
+Indeed $F+F\subset f(P_t+P_t)+D$. Since $|F-A|\le K^3|A|$, some translate of $A$ meets $F$ in a set $F_0$ of size at least $|F|/K^3$, by counting pairs. Translate $F_0$ back to $A$ to obtain $B_0$. Both $F$ and $B_0$ have doubling at most $K^{O(1)}$.
+
+For each row the sums $\sum_i\lambda_i x_i$ on $P_t^k$ have at most $(1+2k2^kN)^m=K^{O(k)}$ values by counting the coefficients of $t$. Thus $|S_F(\lambda)|\ge R_\lambda K^{-O(k)}$ by \eqref{box}. Also
+\[
+ F+S_F(\lambda)\subset Y_\lambda(P_t^k)+f(P_t+S_{P_t}(\lambda))+D.
+\]
+The middle set has at most $(1+2(1+k2^k)N)^m=K^{O(k)}$ elements. Hence $|\log Q_F(\lambda)-\log R_\lambda|\ll kd$, as $\log|F|\ll d\log(2k)$. Applying \eqref{transfer} both ways with $F,F_0$ costs only $O(kd)$ in the log quotients. Translation preserves sizes. Thus $B_0$ has the required comparison by \eqref{model}.
+
+\subsection{Thinning and the actual doubling}
+Write $u=\log_2(4k)\ge3$. In both branches we have $n=|B_0|\le N^{2m}\le K^{2080\log(2k)}$, since $m\le65d$. If $B_0=A$ and $n\le K^u$ we are done. In the box branch we have $n\ge N^m/(2|T|K^3)> K^u$. Thus it remains to handle
+\[
+ K<t:=n^{1/u}\le K^{2080}.
+\]
+Choose $s=\lfloor n/(2t)\rfloor\ge n^{2/3}/4$. A uniform $s$-subset has expected additive energy at most
+\[
+ n^3(s/n)^4+6n^2(s/n)^3+16n^2(s/n)^2+n(s/n)\le 2s^4/n .
+\]
+For four distinct entries use at most $n^3$ additive quadruples. With three distinct entries specify the repeated pair, its value and one other value, then solve for the fourth entry. With two distinct entries use at most sixteen patterns. Each fixed set of $j$ entries is retained with probability at most $(s/n)^j$. For the last inequality divide by $s^4/n$. The error is $6/s+16n/s^2+n/s^3<1$ since $n>K^3\ge e^{24}$.
+
+Cauchy--Schwarz gives an $s$-subset $B$ with $|B+B|\ge n/2$, hence $K_B\ge n/(2s)\ge t>K$. Also $K_B\le(n/s)K_{B_0}\le 4tK_{B_0}\le K^{O(1)}$, and $|B|\le n=t^u\le K_B^u$. Applying \eqref{transfer} again in both directions costs $O(kd)$ in the log quotients. This proves Theorem~\ref{boxes}.\hfill$\square$
+\section{Groups of prime exponent}
+\begin{theorem}\label{prime}
+Theorem~\ref{boxes} also holds for subsets of abelian groups of prime exponent, uniformly in the prime. For this class and each fixed $0<\eta\le1$, Bukh's bound is equivalent to the test of Corollary~\ref{test} with the threshold $2^{k^2-k^{2-\eta}}$ in place of $2^{ck^2}$ and only $C$ to be chosen.
+\end{theorem}
+
+\begin{proof}
+Work in the finite vector space generated by $A$ over $\mathbb F_\ell$, for a prime $\ell$. Retain $d,M,m,N$ from Section~\ref{sec:subset}. If $|A|\le N^{2m}$ apply the thinning step directly. Assume $|A|>N^{2m}$ for the remaining subset assertion.
+
+If $\ell<N$, reduce the coefficients modulo $\ell$. The bound \eqref{short} with $r=\lceil\log_2 N\rceil$ and $u=\frac12\log(2k)$ gives $J\ll kd$ for this list. Apply \eqref{rep} to the list with a $1$ appended to get $\log Q_A\ll kd$. Take a uniform subset of size $s=\lceil100K\rceil$. The same energy calculation as above with $n=|A|$ gives expected energy at most $20s^2$. Some such subset $B$ therefore satisfies $K_B\ge s/20\ge K$. The remaining claims follow from $K_B\le s$ and $Q_B\le s^k$.
+
+Suppose $\ell\ge N$. Put $Z=K^{12}|A|$, $a=\lfloor\log_\ell Z\rfloor$, $v=Z/\ell^a$. We construct $\pi$ into a product $H_0$ of at most two vector spaces over possibly different prime fields. Start with $a$ independent uniform linear forms over $\mathbb F_\ell$. If $v\ge\ell/16$, append one more. The expected number of nonzero points of $6A-6A$ killed by all the forms is at most $v/\ell<1$, so some choice suffices.
+
+If $v<\ell/16$, take a prime $32Nv\le q\le64Nv$ and append instead
+\[
+ x\longmapsto\lfloor q\{L_0(x)/\ell\}\rfloor\bmod q,
+\]
+where $L_0$ is a fresh uniform linear form and its value is represented in $[\ell]$. For a nonzero $z$ the probability of $\|L_0(z)/\ell\|_{\mathbb R/\mathbb Z}\le1/q$ is at most $2/q+1/\ell$. The expected number of such points of $6A-6A$ killed by the first $a$ forms is at most $v(2/q+1/\ell)<1$. Choose the forms so there is no such nonzero point.
+
+In both cases the map is injective on $3A-3A$ and on $A$, and
+\[
+ Z\le |H_0|\le64NZ.
+\]
+The only possible rounding is in the last coordinate. Hence the construction of $f$ and \eqref{model} apply with $|H_0|$ in place of $p$. In particular $|T|\le64NK^{12}$ and $6|T|^3\le M$, since $N\le K^3$. For an entirely linear map the rounding errors are zero.
+
+For the random box use independent uniform generators in $H_0$ as before. A collision of distinct box points has probability $1/|H_0|$ since their difference has some nonzero coefficient of magnitude less than $N$ and every field has size at least $N$. For the matrix $U-U'$, take $r$ to be the larger of the rank losses in the two fields, or the sole loss for a single field. The image of the matrix on $H_0^m$ is a subgroup $V$ on which the output is uniform. For each field choose the omitted coordinates as before. Their union $J$ has size at most $2r$, and adjoining the coordinate subgroup supported on $J$ to $V$ gives all of $H_0^k$. The fibre argument used only addition. Thus the collision bound has $6r$ in place of $3r$ in the exponent, while a union bound gives rank-loss probability at most $2\binom kr N^{-r(m-k+r)}$. We still have
+\[
+ (m-k)\log N\ge 6\lceil\log_2(2k)\rceil\log M,
+\]
+since $m-k\ge(15/16)\log M$ and $\lceil\log_2(2k)\rceil\le(3/2)\log_2(2k)$. This proves \eqref{box} in the new setting. The rest of the argument, including the energy estimate, is unchanged. In particular a repeated pair in a three-value quadruple still leaves the last singly occurring entry with coefficient $1$ or $-1$.
+
+For the counting consequence append a zero as in Corollary~\ref{test}. Use parameter $\eta/2$ at length $k+1$ since $2k+1+k^{2-\eta}\le(k+1)^{2-\eta/2}$ for all sufficiently large $k$. The finitely many smaller lengths follow from Bukh's Theorem~3. The converse again uses the extra coefficient $1$.
+\end{proof}
+
+\topic{Verification and authorship}
+OpenAI Codex, directed by Mack Grenfell, developed the arguments, wrote this paper and formalized Theorem~\ref{main} in \href{https://github.com/macklpgr/dilate-list-reduction}{Lean 4}. Theorems~\ref{rate}, \ref{boxes} and~\ref{prime} and Corollary~\ref{test} have written proofs only. Other Codex agents checked the reasoning. No person has verified the proofs. This preprint has not been peer reviewed.
 
 \small
 \begin{thebibliography}{4}
 \bibitem{Bukh} B. Bukh, \emph{Sums of dilates}, Combin. Probab. Comput. \textbf{17} (2008), 627--639. \href{https://arxiv.org/abs/0711.1610}{arXiv:0711.1610}.
 \bibitem{BZ} A. Bush and Y. Zhao, \emph{New upper bound for sums of dilates}, Electron. J. Combin. \textbf{24} (2017), Paper 3.37. \href{https://arxiv.org/abs/1607.04888}{arXiv:1607.04888}.
-\bibitem{Sharp} M. Grenfell, \emph{Sharp leading exponents for sums of dilates}, \href{https://hexagonmath.org/2612.10376}{Hexagon 2612.10376} (2026).
-\bibitem{Cover} M. Grenfell, \emph{Sums of dilates and the cost of convex covers}, \href{https://hexagonmath.org/2612.10513}{Hexagon 2612.10513} (2026).
+\bibitem{Sharp} M. Grenfell, \emph{Sharp leading exponents for sums of dilates}, \href{https://hexagonmath.org/2612.10376v2}{Hexagon 2612.10376v2} (2026).
+\bibitem{Cover} M. Grenfell, \emph{Sums of dilates and the cost of convex covers}, \href{https://hexagonmath.org/2612.10513v2}{Hexagon 2612.10513v2} (2026).
+\bibitem{Zhao} Y. Zhao, \emph{Graph Theory and Additive Combinatorics}, Cambridge University Press (2023), \href{https://yufeizhao.com/gtacbook/7.pdf}{Chapter 7}.
 \end{thebibliography}
 \end{document}
